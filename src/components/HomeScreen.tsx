@@ -1,5 +1,6 @@
 import { Download, Settings, Share, X } from 'lucide-react';
 import { getEligibleWords } from '../engine/gameEngine';
+import { formatDisplayName } from '../engine/syllableHelper';
 import type { PwaInstallState } from '../hooks/usePwaInstall';
 import { unlockSpeech } from '../services/speechService';
 import type { AppSettings, DifficultyLevel, WordItem } from '../types/models';
@@ -31,7 +32,10 @@ export function HomeScreen({
   return (
     <main className="kid-screen">
       <header className="home-topbar">
-        <div className="brand-pill" aria-label="Alfabetiza Israel">
+        <div
+          className="brand-pill"
+          aria-label={`Alfabetiza ${formatDisplayName(settings.childName)}`}
+        >
           <span className="brand-dot" aria-hidden="true">
             A
           </span>

@@ -1,10 +1,32 @@
 const VOWEL_REGEX = /[AEIOUÁÉÍÓÚÂÊÔÃÕ]/i;
+const LOWERCASE_NAME_PARTICLES = new Set(['da', 'das', 'de', 'do', 'dos', 'e']);
 
 /**
  * Normaliza qualquer texto para caixa alta sem espaços extras.
  */
 export function normalizeUpper(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR');
+}
+
+/**
+ * Formata um nome armazenado em caixa alta para exibição amigável (ex.: "ANA CLARA" -> "Ana Clara").
+ */
+export function formatDisplayName(rawName: string): string {
+  const clean = rawName.trim().replace(/\s+/g, ' ');
+  if (!clean) return '';
+
+  return clean
+    .toLocaleLowerCase('pt-BR')
+    .split(' ')
+    .map((part, index) => {
+      if (index > 0 && LOWERCASE_NAME_PARTICLES.has(part)) {
+        return part;
+      }
+      const [first, ...rest] = Array.from(part);
+      if (!first) return '';
+      return `${first.toLocaleUpperCase('pt-BR')}${rest.join('')}`;
+    })
+    .join(' ');
 }
 
 /**

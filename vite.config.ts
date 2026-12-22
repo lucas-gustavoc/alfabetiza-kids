@@ -10,7 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'Alfabetiza Israel',
+        name: 'Alfabetiza',
         short_name: 'Alfabetiza',
         description: 'App educativo infantil para montar palavras juntando sílabas.',
         lang: 'pt-BR',

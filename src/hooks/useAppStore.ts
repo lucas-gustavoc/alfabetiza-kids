@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createDefaultWords, DEFAULT_SETTINGS } from '../data/defaultWords';
+import { normalizeUpper } from '../engine/syllableHelper';
 import {
   loadPersistedData,
   saveSettings,
@@ -9,6 +10,7 @@ import type { AppSettings, BackupPayload, WordItem } from '../types/models';
 
 export interface AppStore {
   ready: boolean;
+  needsOnboarding: boolean;
   words: WordItem[];
   settings: AppSettings;
   addWord: (word: WordItem) => Promise<void>;
@@ -16,6 +18,7 @@ export interface AppStore {
   deleteWord: (id: string) => Promise<void>;
   toggleWordEnabled: (id: string) => Promise<void>;
   updateSettings: (partial: Partial<AppSettings>) => Promise<void>;
+  completeOnboarding: (childName: string) => Promise<void>;
   restoreBackup: (payload: BackupPayload) => Promise<void>;
   resetDefaultWords: () => Promise<void>;
 }
@@ -85,10 +88,28 @@ export function useAppStore(): AppStore {
     });
   }, []);
 
+  const completeOnboarding = useCallback(async (rawName: string) => {
+    const cleanName = normalizeUpper(rawName).slice(0, 24);
+    if (!cleanName) return;
+    let savePromise: Promise<void> = Promise.resolve();
+    setSettings((prev) => {
+      const next = { ...prev, childName: cleanName };
+      savePromise = saveSettings(next);
+      return next;
+    });
+    await savePromise;
+  }, []);
+
   const restoreBackup = useCallback(async (payload: BackupPayload) => {
     setWords(payload.words);
-    setSettings(payload.settings);
-    await Promise.all([saveWords(payload.words), saveSettings(payload.settings)]);
+    let finalSettings = payload.settings;
+    setSettings((prev) => {
+      finalSettings = payload.settings.childName
+        ? payload.settings
+        : { ...payload.settings, childName: prev.childName };
+      return finalSettings;
+    });
+    await Promise.all([saveWords(payload.words), saveSettings(finalSettings)]);
   }, []);
 
   const resetDefaultWords = useCallback(async () => {
@@ -97,8 +118,11 @@ export function useAppStore(): AppStore {
     await saveWords(defaults);
   }, []);
 
+  const needsOnboarding = settings.childName.trim().length === 0;
+
   return {
     ready,
+    needsOnboarding,
     words,
     settings,
     addWord,
@@ -106,6 +130,7 @@ export function useAppStore(): AppStore {
     deleteWord,
     toggleWordEnabled,
     updateSettings,
+    completeOnboarding,
     restoreBackup,
     resetDefaultWords,
   };

@@ -1,7 +1,7 @@
 import type { AppSettings, WordItem } from '../types/models';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  childName: 'ISRAEL',
+  childName: '',
   roundSize: 5,
   autoSpeakWord: true,
   soundEffects: true,

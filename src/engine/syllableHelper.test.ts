@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateMathChallenge } from './mathGate';
-import { parseSyllablesInput, suggestSyllables } from './syllableHelper';
+import { formatDisplayName, parseSyllablesInput, suggestSyllables } from './syllableHelper';
 
 describe('syllableHelper', () => {
   it('sugere separação silábica para palavras CV simples', () => {
@@ -14,6 +14,14 @@ describe('syllableHelper', () => {
     expect(parseSyllablesInput('bo-la')).toEqual(['BO', 'LA']);
     expect(parseSyllablesInput('MA CA CO')).toEqual(['MA', 'CA', 'CO']);
     expect(parseSyllablesInput('pi, po, ca')).toEqual(['PI', 'PO', 'CA']);
+  });
+
+  it('formata nomes armazenados em caixa alta para exibição amigável', () => {
+    expect(formatDisplayName('ISRAEL')).toBe('Israel');
+    expect(formatDisplayName('ANA CLARA')).toBe('Ana Clara');
+    expect(formatDisplayName('MARIA DA SILVA')).toBe('Maria da Silva');
+    expect(formatDisplayName('ÍTALO')).toBe('Ítalo');
+    expect(formatDisplayName('   ')).toBe('');
   });
 });
 

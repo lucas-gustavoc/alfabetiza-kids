@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GameScreen } from './components/GameScreen';
 import { HomeScreen } from './components/HomeScreen';
 import { ParentGateModal } from './components/ParentGateModal';
 import { RoundCompleteScreen } from './components/RoundCompleteScreen';
+import { WelcomeSetupScreen } from './components/WelcomeSetupScreen';
 import { ParentArea } from './components/parents/ParentArea';
+import { formatDisplayName } from './engine/syllableHelper';
 import { useAppStore } from './hooks/useAppStore';
 import { usePwaInstall } from './hooks/usePwaInstall';
 import type { AppScreen, DifficultyLevel } from './types/models';
@@ -15,6 +17,12 @@ export default function App() {
   const [screen, setScreen] = useState<AppScreen>({ name: 'home' });
   const [gateOpen, setGateOpen] = useState(false);
 
+  useEffect(() => {
+    if (!store.ready) return;
+    const displayName = formatDisplayName(store.settings.childName);
+    document.title = displayName ? `Alfabetiza ${displayName}` : 'Alfabetiza';
+  }, [store.ready, store.settings.childName]);
+
   const startLevel = (level: DifficultyLevel) => {
     setScreen({ name: 'game', level, sessionKey: Date.now() });
   };
@@ -24,6 +32,16 @@ export default function App() {
       <main className="kid-screen" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <p className="home-subtitle">CARREGANDO...</p>
       </main>
+    );
+  }
+
+  if (store.needsOnboarding) {
+    return (
+      <WelcomeSetupScreen
+        onConfirm={(name) => {
+          void store.completeOnboarding(name);
+        }}
+      />
     );
   }
 

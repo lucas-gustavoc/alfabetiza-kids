@@ -100,11 +100,13 @@ export async function loadPersistedData(): Promise<{
 
   const settings = sanitizeSettings(rawSettings);
 
-  // Garante inicialização persistida na primeira execução
+  // Garante inicialização das palavras padrão na primeira execução
   if (!rawWords || words.length === 0) {
     const seeded = createDefaultWords();
     await saveWords(seeded);
-    await saveSettings(settings);
+    if (rawSettings) {
+      await saveSettings(settings);
+    }
     return { words: seeded, settings };
   }
 
@@ -263,17 +265,33 @@ export function parseAndValidateBackup(jsonString: string): BackupPayload {
   };
 }
 
+export function buildBackupFilename(
+  childName: string,
+  dateStr = new Date().toISOString().slice(0, 10),
+): string {
+  const slug = childName
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  return slug
+    ? `alfabetiza-${slug}-backup-${dateStr}.json`
+    : `alfabetiza-backup-${dateStr}.json`;
+}
+
 export function downloadBackupFile(settings: AppSettings, words: WordItem[]): void {
   const payload = createBackupPayload(settings, words);
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: 'application/json;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);
-  const today = new Date().toISOString().slice(0, 10);
 
   const link = document.createElement('a');
   link.href = url;
-  link.download = `alfabetiza-israel-backup-${today}.json`;
+  link.download = buildBackupFilename(settings.childName);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
